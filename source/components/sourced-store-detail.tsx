@@ -1,4 +1,5 @@
 'use client';
+import PoweredByNowgo from './powered-by-nowgo';
 import {CalendarClock,Navigation,UsersRound} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import ConsumerMenuHeat from '@/components/consumer-menu-heat';
@@ -30,7 +31,7 @@ export default function SourcedStoreDetail({store,preview=false,menuId,onBack,pr
   <SourcedStorePhoto detail previewPhoto={preview?previewPhoto:undefined}/>
   <div className="explorer-detail-content">
    <span className="explorer-tags">{store.name} · {sourceOnly?'공공자료 소개 · 점주 확인 전':store.ownerClaimVerified?'점주 확인':'점주 미등록'}</span>
-   <h1>{menu?.name||store.name}</h1>
+   <h1>{menu?.name||store.name}</h1>{!preview && !sourceOnly && <PoweredByNowgo key={store.slug} slug={store.slug} variant="hot"/>}
    {!menu&&<p className="source-action-note">확인된 메뉴 정보가 없어요. 상호·주소·지도 위치만 안내합니다.</p>}
    {brandCommon&&<p className="source-action-note source-menu-scope">{BRAND_COMMON_MENU_NOTICE}</p>}
    {menu?.provenance?.preparationNotice&&<p className="source-action-note source-menu-preparation">{menu.provenance.preparationNotice}</p>}
