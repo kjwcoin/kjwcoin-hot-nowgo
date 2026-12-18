@@ -1,4 +1,5 @@
 'use client';
+import RegularHoursStatus from '@/components/regular-hours-status';
 import {CalendarClock,Navigation,UsersRound} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import ConsumerMenuHeat from '@/components/consumer-menu-heat';
@@ -42,7 +43,8 @@ export default function SourcedStoreDetail({store,preview=false,menuId,onBack,pr
    {menu?.provenance&&!brandCommon&&<p className="source-action-note">공식 관광자료 기재 메뉴 · 현재 판매 여부 미확인{menu.provenance.nameRepresentation==='ja-transliteration'&&<><br/>일본어 메뉴명 한글 음역 · 현행 한국어 메뉴판 표기 미확인</>}</p>}
    <section className="store-status" aria-label="공공자료 매장 영업현황">
     <strong>{sourceOnly?'공공자료 소개 · 점주 확인 전':store.ownerClaimVerified?'점주 확인 · 공공자료 메뉴':'공공자료 등록 · 점주 미등록'}</strong>
-    <p>영업현황 미확인<br/>현재 메뉴 제공 여부 미확인</p>
+    {!preview&&<RegularHoursStatus storeId={store.id}/>}
+    <p>실시간 영업현황 미확인<br/>현재 메뉴 제공 여부 미확인</p>
    </section>
    {preview?<PreviewRegularControls store={store} saved={previewFavorite||false} onToggle={onPreviewFavoriteToggle}/>:sourceOnly?<><SourceReadonlyActions key={'favorite:'+store.id} kind="favorite"><RegularHomeLink variant="hot" className="text-link">내 단골 목록</RegularHomeLink></SourceReadonlyActions></>:<RegularFavorite placeId={'nowgo-'+store.id} slug={store.slug}/>}
    {!preview&&<a className="explorer-owner-minihome" href={'/account?tab=visits&sourceStore='+encodeURIComponent(store.id)+'&shop='+encodeURIComponent(store.name)}>이 매장 발자국 남기기 ↗</a>}

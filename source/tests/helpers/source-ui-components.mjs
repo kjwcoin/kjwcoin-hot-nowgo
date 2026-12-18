@@ -17,6 +17,8 @@ import * as heat from '../../lib/hot-menu-heat.ts';
 import * as heatClient from '../../lib/menu-heat-client.ts';
 import * as reportingPhase from '../../lib/hot-reporting-phase.ts';
 import * as previewHeat from '../../lib/preview-menu-heat.ts';
+import * as weeklyHours from '../../lib/weekly-hours.ts';
+import * as integrationPolicy from '../../lib/integration-policy.ts';
 
 export function moduleAt(path,dependencies,globals={}){
  const exports={};
@@ -30,6 +32,7 @@ export function sourceUi({react=React,stores,menus=[],sourceState,accountState,c
  const css=new Proxy({},{get:(_,name)=>'legacy-'+String(name)});
  const base={'react/jsx-runtime':runtime,react,'lucide-react':icons,'@/lib/sourced-store':sourced,'@/components/ui/button':{Button},'./sourced-store-minihome.css':{},'./regular-favorite.module.css':{default:css},'./owner-join-request.module.css':{default:css}};
  const Photo=moduleAt('components/sourced-store-photo.tsx',base).default;
+ base['@/components/regular-hours-status']=wrapped(moduleAt('components/regular-hours-status.tsx',{...base,'@/lib/weekly-hours':weeklyHours,'@/lib/integration-policy':integrationPolicy,'@/lib/supabase':{publicDb:()=>{throw Error('Unexpected live hours query in SSR fixture')}}}).default);
  const Actions=moduleAt('components/source-preview-actions.tsx',base).default;
  const ReadonlyActions=moduleAt('components/source-readonly-actions.tsx',{...base,'./source-readonly-actions.module.css':{default:css}}).default;
  const Heat=moduleAt('components/consumer-menu-heat.tsx',{...base,'@/lib/hot-menu-heat':heat,'@/lib/menu-heat-client':heatClient,'@/lib/hot-reporting-phase':reportingPhase});

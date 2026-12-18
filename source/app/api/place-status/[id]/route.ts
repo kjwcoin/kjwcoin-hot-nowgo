@@ -3,6 +3,7 @@ import {reply} from '@/lib/server';
 import {nowgoUrl,resolveOfficialStatus} from '@/lib/integration-policy';
 import {variantForHost} from '@/lib/site-config';
 import {publicDb} from '@/lib/supabase';
+import {resolveRegisteredHours,regularStatusLabels} from '@/lib/registered-hours';
 export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
  const unknown=resolveOfficialStatus(null,'','');
  try{
@@ -13,7 +14,11 @@ export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
   if(menu.ownerStoreId){
    const {data,error}=await publicDb().rpc('ng_map_public_owner_status',{p_store:menu.ownerStoreId});
    if(error)return reply(req,{...unknown,source:'NOWGO 상태 확인 지연'});
-   return reply(req,resolveOfficialStatus(data?{...data,hot_place_id:menu.placeId}:null,menu.placeId,menu.id));
+   const official=resolveOfficialStatus(data?{...data,hot_place_id:menu.placeId}:null,menu.placeId,menu.id);
+   if(official.fresh)return reply(req,official);
+   const {data:hours,error:hoursError}=await publicDb().rpc('ng_map_public_regular_hours',{p_store:menu.ownerStoreId});
+   const regular=!hoursError?resolveRegisteredHours(hours,new Date()):null;
+   return reply(req,regular?{...official,open:regularStatusLabels[regular.value],source:'정규 영업시간 기준',checkedAt:null,fresh:true,validUntil:regular.expiresAt.toISOString()}:official);
   }
   const u=nowgoUrl(process.env.NOWGO_STATUS_API_URL);if(!u)return reply(req,unknown);
   u.searchParams.set('hot_place_id',menu.placeId);u.searchParams.set('hot_menu_id',menu.id);
