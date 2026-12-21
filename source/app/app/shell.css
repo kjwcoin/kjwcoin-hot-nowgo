@@ -9,3 +9,15 @@ html:has(.consumer-shell),body:has(.consumer-shell){margin:0;height:100%;overflo
 .consumer-shell .shell-logo{background:var(--app-ink)}.consumer-shell .shell-message{background:#fff}
 
 .shell-login .google-login-small{order:0}.shell-login .kakao-login-small{order:1}
+
+/* Consumer navigation only; sign-in and account behavior are untouched. */
+.consumer-shell:has(.shell-top){--app-ink:#204dbc;--app-accent:#2457de;--app-line:#dce5f3;--app-soft:#f0f5ff;--app-contrast:#fff;background:#fff;color:#182a48}
+.consumer-shell .shell-top,.consumer-shell .shell-nav{background:#fff}
+.consumer-shell .shell-home{background:#fff}
+.consumer-shell .shell-tabs{min-width:0;border-color:var(--app-line);background:#f5f8fd;padding:2px}
+.consumer-shell .shell-tabs button{min-height:44px;min-width:0;font-size:13px}
+.consumer-shell .shell-tabs button.active,.consumer-shell .shell-nav button.active{background:var(--app-accent);color:#fff;font-weight:750}
+.consumer-shell .shell-nav button{min-height:49px;min-width:0;line-height:1.2;font-size:11px;padding:4px 0}
+.consumer-shell .shell-logout{min-height:44px;min-width:44px}
+@media(max-width:420px){.consumer-shell .shell-top{gap:6px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}.consumer-shell .shell-logo{width:64px}.consumer-shell .shell-tabs{gap:2px}.consumer-shell .shell-nav{gap:3px;padding-left:max(5px,env(safe-area-inset-left));padding-right:max(5px,env(safe-area-inset-right))}}
+@media(max-height:430px) and (orientation:landscape){.consumer-shell .shell-top{padding-top:env(safe-area-inset-top);padding-bottom:2px}.consumer-shell .shell-nav{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}}
