@@ -249,6 +249,15 @@ export default function KakaoMap({menus,sourcedStores=EMPTY_SOURCES,sourceIdenti
    price.textContent=money(menu.price);
    if(variant==='hot'){const note=document.createElement('small');note.className='map-anchor-heat-kind';note.textContent=menu.isDemo?'예시 맵기':menu.verifiedOwner?'점주 안내 맵기':'개별 제보 맵기';price.append(note)}
    button.append(pin,price);
+   // The app keeps the accessible full label; compact screens show the shop
+   // name only on the active pin and leave price/details in the cards.
+   if(appLocationBridge){
+    const name=document.createElement('span');
+    name.className='map-anchor-compact-name';
+    name.textContent=menu.shop;
+    name.setAttribute('aria-hidden','true');
+    button.append(name);
+   }
    button.onclick=()=>{const current=pointByKey.get(point.key)?.group.catalog;if(current)callbacksRef.current.onSelect(storePinMenu(current,overlayInputsRef.current.selectedId))};
    return button;
   };
