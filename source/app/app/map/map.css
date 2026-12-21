@@ -83,3 +83,12 @@ html:has([data-app-map]),body:has([data-app-map]){height:100%;margin:0;padding:0
   }
   .nowgo-app-map .map-anchor.selected :is(.map-anchor-pin,.map-source-pin){outline:2px solid #2453c6;outline-offset:2px}
 }
+
+/* Short interaction feedback, with no background motion or polling visuals. */
+@media(max-width:640px) and (prefers-reduced-motion:no-preference){
+  .nowgo-app-map .map-anchor--food:is(.selected,:focus-visible) .map-anchor-compact-name,
+  .nowgo-app-map .map-anchor--sourced:is(.selected,:focus-visible) .map-source-label{
+    animation:nowgo-label-in 150ms ease-out both;
+  }
+  @keyframes nowgo-label-in{from{opacity:0}to{opacity:1}}
+}
