@@ -30,3 +30,56 @@ html:has([data-app-map]),body:has([data-app-map]){height:100%;margin:0;padding:0
 .app-map-card span{font-size:14px}.app-map-card small{font-size:12px;color:#66738b}
 .app-map-card-wrapper>section{margin:0;border-radius:0;border-top:1px solid #ececec}
 .app-map-card--reported .app-map-store-heading strong{color:#68707d}
+
+/* NOWGO consumer app/map typography. Keep existing search, filters and drawer. */
+.nowgo-app-map[data-app-map] {
+  --nowgo-type: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --nowgo-text:#14213a; --nowgo-muted:#515f73; --nowgo-blue:#2453c6; --nowgo-line:#dce4ee;
+  font-family:var(--nowgo-type);
+  color:var(--nowgo-text);
+}
+.nowgo-app-map .app-map-filters{background:#fff;border-color:var(--nowgo-line);box-shadow:none}
+.nowgo-app-map .app-map-search{border:1px solid var(--nowgo-line);background:#f5f7fa}
+.nowgo-app-map .app-map-search span,.nowgo-app-map .app-map-results-toolbar button,.nowgo-app-map .app-map-result-status button{color:var(--nowgo-blue)}
+.nowgo-app-map .app-map-search input{font:inherit;font-size:1rem;line-height:1.45;color:var(--nowgo-text)}
+.nowgo-app-map .app-map-selects label{font-size:.8125rem;line-height:1.35;font-weight:500;color:var(--nowgo-muted)}
+.nowgo-app-map .app-map-selects select{font-family:inherit;font-size:.875rem;font-weight:700;color:var(--nowgo-text);border-color:var(--nowgo-line);min-height:44px;text-overflow:ellipsis}
+.nowgo-app-map :is(.app-map-store-heading,.app-map-card){padding-inline:16px}
+.nowgo-app-map .app-map-store-heading{gap:4px}
+.nowgo-app-map .app-map-store-heading strong{font-size:1.125rem;line-height:1.4;letter-spacing:-.015em;color:var(--nowgo-text);font-weight:700;overflow-wrap:anywhere}
+.nowgo-app-map .app-map-card{gap:4px;min-height:44px}
+.nowgo-app-map .app-map-card span{font-size:.9375rem;line-height:1.5;letter-spacing:-.008em;color:var(--nowgo-text);font-weight:700;font-variant-numeric:tabular-nums}
+.nowgo-app-map :is(.app-map-card small,.app-map-store-heading span,.sourced-store-notice,.app-map-result-status){font-size:.8125rem;line-height:1.55;color:var(--nowgo-muted);overflow-wrap:anywhere}
+.nowgo-app-map .app-map-card-wrapper{border-color:var(--nowgo-line)}
+.nowgo-app-map .app-map-results-toolbar button,.nowgo-app-map .app-map-result-status button{min-height:44px;min-width:44px}
+.nowgo-app-map .app-map-canvas .map-location-button{min-width:44px;min-height:44px;color:var(--nowgo-blue);border-color:var(--nowgo-line);box-shadow:0 2px 8px #192b4d20}
+.nowgo-app-map :is(a,button,input,select):focus-visible{outline:2px solid var(--nowgo-blue);outline-offset:2px}
+.nowgo-app-map .map-anchor-compact-name{display:none}
+
+@media(max-width:640px) {
+  /* A small dot, a 44px target, and a single readable selected label.
+     Blue is ownership, not a claim of current opening, stock, or hours. */
+  .nowgo-app-map .map-anchor.map-anchor--food,
+  .nowgo-app-map .map-anchor.map-anchor--sourced{
+    position:relative;display:grid;place-items:center;width:44px;height:44px;
+    min-width:44px;min-height:44px;gap:0;overflow:visible;transform:none;filter:none;
+  }
+  .nowgo-app-map .map-anchor--food .map-anchor-pin,
+  .nowgo-app-map .map-anchor--sourced .map-source-pin{
+    width:25px;height:25px;border:2px solid #fff;border-radius:50%;box-sizing:border-box;
+    background:#2453c6;box-shadow:0 1px 5px #14213a60;transform:none;filter:none;
+  }
+  .nowgo-app-map .map-anchor.map-anchor--reported .map-anchor-pin,
+  .nowgo-app-map .map-anchor--sourced:not(.map-anchor--sourced-verified) .map-source-pin{
+    background:#606e82;filter:none;
+  }
+  .nowgo-app-map .map-anchor--food .map-anchor-price,.nowgo-app-map .map-anchor--sourced .map-source-label{display:none}
+  .nowgo-app-map .map-anchor--food:is(.selected,:focus-visible) .map-anchor-compact-name,
+  .nowgo-app-map .map-anchor--sourced:is(.selected,:focus-visible) .map-source-label{
+    display:block;position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    max-width:min(180px,55vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font:700 .8125rem/1.4 var(--nowgo-type);padding:4px 7px;border-radius:6px;
+    border:1px solid var(--nowgo-line);background:#fff;color:var(--nowgo-text);pointer-events:none;
+  }
+  .nowgo-app-map .map-anchor.selected :is(.map-anchor-pin,.map-source-pin){outline:2px solid #2453c6;outline-offset:2px}
+}
