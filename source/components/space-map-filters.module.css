@@ -1,0 +1,166 @@
+/* Shared SPACE palette, scoped to the enabled map toolbar only. */
+.toolbar {
+  --space-map-blue: #1749be;
+  --space-map-ink: #14233d;
+  --space-map-muted: #465a76;
+  --space-map-line: #dbe5f4;
+  --space-map-pale: #eef4ff;
+  color: var(--space-map-ink);
+}
+
+body[data-theme] .toolbar:global(.explorer-toolbar) {
+  background: #fff;
+  border-bottom: 1px solid var(--space-map-line);
+  box-shadow: 0 2px 12px rgb(39 74 125 / 9%);
+}
+
+body[data-theme] .toolbar :global(.explorer-topline) {
+  border-color: var(--space-map-line);
+}
+
+body[data-theme] .toolbar :global(.explorer-search) {
+  background: var(--space-map-pale);
+  border-color: var(--space-map-line);
+  color: var(--space-map-ink);
+}
+
+body[data-theme] .toolbar :global(.explorer-search:focus-within) {
+  border-color: var(--space-map-blue);
+  box-shadow: 0 0 0 2px rgb(23 73 190 / 15%);
+}
+
+body[data-theme] .toolbar :global(.explorer-search-directory),
+body[data-theme] .toolbar :global(.explorer-region) {
+  color: var(--space-map-blue);
+}
+
+.tasteNav {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 28px 0;
+  margin: 0;
+}
+
+.tasteLabel {
+  margin-right: 3px;
+  color: var(--space-map-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tasteItem {
+  box-sizing: border-box;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15px;
+  border-radius: 8px;
+  border: 1px solid var(--space-map-line);
+  background: #fff;
+  color: var(--space-map-ink);
+  line-height: 1.2;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.tasteItem[aria-current="page"] {
+  color: #fff;
+  background: var(--space-map-blue);
+  border-color: var(--space-map-blue);
+}
+
+a.tasteItem:hover {
+  color: var(--space-map-blue);
+  background: var(--space-map-pale);
+}
+
+a.tasteItem:focus-visible,
+.toolbar :global(.explorer-filters select:focus-visible),
+.toolbar :global(.explorer-reset:focus-visible) {
+  outline: 2px solid var(--space-map-blue);
+  outline-offset: 2px;
+}
+
+body[data-theme] .toolbar :global(.explorer-filters label) {
+  color: var(--space-map-muted);
+  font-weight: 700;
+}
+
+body[data-theme] .toolbar :global(.explorer-filters select) {
+  border-color: var(--space-map-line);
+  background: #fff;
+  color: var(--space-map-ink);
+  border-radius: 8px;
+}
+
+body[data-theme] .toolbar :global(.explorer-filters .budget-active select) {
+  border-color: var(--space-map-blue);
+  background: var(--space-map-pale);
+  color: var(--space-map-blue);
+}
+
+@media (max-width: 700px) {
+  .tasteNav { gap: 6px; padding: 7px 14px 0; }
+  .tasteItem { flex: 1; min-height: 40px; min-width: 0; padding-inline: 5px; }
+  .tasteLabel { font-size: 11px; margin-right: 0; }
+  .toolbar :global(.explorer-filters) { gap: 8px; }
+}
+
+.pickupExamples {
+  margin: 0 28px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--space-map-line);
+  background: var(--space-map-pale);
+  color: var(--space-map-ink);
+  font-size: 12px;
+}
+
+.pickupExamples summary {
+  display: list-item;
+  padding: 7px 9px;
+  cursor: pointer;
+  color: var(--space-map-ink);
+  line-height: 1.45;
+}
+
+.pickupExamples summary:focus-visible {
+  outline: 2px solid var(--space-map-blue);
+  outline-offset: 2px;
+  border-radius: 7px;
+}
+
+.pickupExamples summary span {
+  margin-left: 7px;
+  color: var(--space-map-muted);
+}
+
+.exampleBody {
+  padding: 2px 12px 10px;
+}
+
+.exampleBody p {
+  margin: 0 0 6px;
+  color: var(--space-map-muted);
+}
+
+.exampleBody ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exampleBody li strong {
+  margin-right: 6px;
+}
+
+@media (max-width: 700px) {
+  .pickupExamples { margin: 0 14px 8px; }
+}
