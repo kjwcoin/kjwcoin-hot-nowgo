@@ -1,3 +1,19 @@
 html:has(.app-place),body:has(.app-place){margin:0;background:#fff!important;scrollbar-width:none}body:has(.app-place)::-webkit-scrollbar{display:none}.app-place{min-height:100dvh;background:#fff;color:#382926}.app-place[data-flavor=hot]{--app-accent:#c93421;--app-ink:#c93421;--app-contrast:#fff}.app-place[data-flavor=rich]{--app-accent:#d1a13b;--app-ink:#856020;--app-contrast:#34280b}.app-place[data-flavor=sweet]{--app-accent:#67cfb6;--app-ink:#167661;--app-contrast:#123e34}.app-place-photo{width:100%;max-height:330px;object-fit:cover;display:block}.app-place-body{padding:22px;display:grid;gap:16px;max-width:760px;margin:auto}.app-place h1{font-size:26px;color:var(--app-ink)}.app-place p{line-height:1.6}.app-place-price{font-size:20px;font-weight:700}.app-place-booking{display:grid;grid-template-columns:1fr 1fr;gap:10px}.app-place-note{font-size:13px;color:#766761}.app-place .submit-button{display:block;border:0;border-radius:12px;width:100%;padding:15px;background:var(--app-accent);color:var(--app-contrast);font-size:16px;font-weight:700;cursor:pointer}
 
 .app-place--reported .app-place-body{background:#eef0f3;color:#374151}
+
+/* Existing owner-confirmed status, menu status, and provenance stay separate. */
+.app-place{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#14213a}
+.app-place .app-place-body{gap:12px}
+.app-place .app-place-body > h1{font-size:1.5rem;line-height:1.35;letter-spacing:-.02em;margin:0;color:#14213a}
+.app-place .app-place-body > p{margin:0;line-height:1.55}
+.app-place .app-place-body > p:first-child,.app-place .app-place-note{font-size:.875rem;color:#515f73}
+.app-place .app-place-body > .app-place-price{font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.app-place .store-status{margin:0;padding:12px 14px;border:1px solid #dce4ee;background:#f7f9fc;border-radius:10px}
+.app-place .store-status dl > div + div{border-top:1px solid #e1e7f0}
+.app-place .store-status dl > div{padding-block:8px;font-size:.9375rem;line-height:1.4}
+.app-place .store-status dt{color:#40526a}
+.app-place .store-status dd{margin:0;overflow-wrap:anywhere}
+.app-place .store-status .fresh-status{color:#176146}
+.app-place .store-status p{color:#515f73;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.app-place .app-place-body{padding:16px}.app-place .app-place-photo{max-height:260px}}
