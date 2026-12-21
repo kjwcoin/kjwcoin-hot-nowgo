@@ -30,3 +30,44 @@ html:has([data-app-map]),body:has([data-app-map]){height:100%;margin:0;padding:0
 .app-map-card span{font-size:14px}.app-map-card small{font-size:12px;color:#66738b}
 .app-map-card-wrapper>section{margin:0;border-radius:0;border-top:1px solid #ececec}
 .app-map-card--reported .app-map-store-heading strong{color:#68707d}
+
+/* Consumer map: shared light palette across HOT, SWEET and RICH.
+   Ownership remains a distinct light/gray marker, not an open-status signal. */
+.nowgo-app-map[data-app-map] {
+  --app-accent:#2457de; --app-ink:#204dbc; --app-line:#dce5f3;
+  --app-soft:#f0f5ff; --app-contrast:#fff;
+  background:#fff;
+}
+.nowgo-app-map .app-map-filters{background:#fff;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));gap:7px;box-shadow:0 2px 8px #17366c0d}
+.nowgo-app-map .app-map-search{min-height:48px;background:#f4f7fb;color:var(--app-ink);border-radius:14px}
+.nowgo-app-map .app-map-search input{min-height:46px;padding:8px 0;font-size:16px}
+.nowgo-app-map .app-map-search:focus-within{outline:2px solid var(--app-accent);outline-offset:1px}
+.nowgo-app-map .app-map-search input:focus-visible{outline:0}
+.nowgo-app-map .app-map-selects{gap:5px}
+.nowgo-app-map .app-map-selects label{gap:2px;font-size:11px}
+.nowgo-app-map .app-map-selects select{min-height:44px;padding:4px;border-radius:999px;background:var(--app-soft);color:var(--app-ink);font-size:13px;text-overflow:ellipsis}
+.nowgo-app-map .app-map-canvas{background:#edf3f8}
+.nowgo-app-map .app-map-canvas .map-location-button{top:auto;bottom:28px;right:max(12px,env(safe-area-inset-right));min-height:44px;min-width:44px;color:var(--app-ink);border-color:var(--app-line)}
+.nowgo-app-map .app-map-results{margin-top:-10px;padding:0 max(12px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border:1px solid var(--app-line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #193c701a;max-height:46dvh;scrollbar-width:thin}
+.nowgo-app-map .app-map-results[data-open=false]{max-height:32dvh}
+.nowgo-app-map .app-map-results-toolbar{display:flex;gap:8px;min-height:68px;padding:15px 0 5px}
+.nowgo-app-map .app-map-grip{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:32px;height:4px;background:#b7c3d7;border-radius:999px}
+.nowgo-app-map .app-map-results-title{display:grid;gap:2px;min-width:0;margin-right:auto;color:#162745}
+.nowgo-app-map .app-map-results-title strong{font-size:16px}
+.nowgo-app-map .app-map-results-title span{font-size:12px;color:#485b77}
+.nowgo-app-map .app-map-results-toolbar .app-map-list-toggle,.nowgo-app-map .app-map-results-toolbar .app-map-deselect{min-width:44px;min-height:44px;border-radius:999px;background:var(--app-soft);padding:6px 12px;color:var(--app-ink);white-space:nowrap}
+.nowgo-app-map .app-map-results-toolbar .app-map-deselect{font-size:21px;padding:0}
+.nowgo-app-map .app-map-results-list[hidden]{display:none}
+.nowgo-app-map :is(button,a,select):focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+.nowgo-app-map .app-map-results :is(button,a):focus-visible{outline-offset:-2px}
+.nowgo-app-map .map-anchor.map-anchor--food,.nowgo-app-map .map-anchor.map-anchor--sourced{min-height:44px;min-width:44px;padding:4px;gap:3px}
+.nowgo-app-map .map-anchor--food .map-anchor-pin,.nowgo-app-map .map-anchor--sourced .map-source-pin{width:29px;height:29px;min-height:29px;flex:0 0 29px;margin:0;border-radius:50%;border:2px solid #fff;background:#2457de;box-shadow:0 2px 6px #1b386457;filter:none;display:grid;place-items:center}
+.nowgo-app-map .map-anchor--food .map-anchor-pin::after,.nowgo-app-map .map-anchor--sourced .map-source-pin::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:none}
+.nowgo-app-map .map-anchor.map-anchor--reported .map-anchor-pin,.nowgo-app-map .map-anchor--sourced:not(.map-anchor--sourced-verified) .map-source-pin{background:#64748a;filter:none}
+.nowgo-app-map :is(.map-anchor--food,.map-anchor--sourced).selected :is(.map-anchor-pin,.map-source-pin){outline:3px solid #2457de;outline-offset:1px}
+.nowgo-app-map .map-anchor--sourced-verified .map-source-label{border-color:var(--app-ink);color:var(--app-ink)}
+@media(max-width:699px){.nowgo-app-map .map-anchor-price{max-width:145px}}
+@media(max-height:430px) and (orientation:landscape){.nowgo-app-map .app-map-results[data-open=true]{max-height:38dvh}.nowgo-app-map .app-map-results-toolbar{min-height:60px}}
+.nowgo-app-map .map-anchor--sourced .map-source-pin{transform:none}
+body[data-theme=hot] .nowgo-app-map .map-anchor--sourced:not(.map-anchor--sourced-verified) .map-source-pin,
+body[data-theme=hot] .nowgo-app-map .map-anchor.map-anchor--reported .map-anchor-pin{background:#64748a;filter:none}
