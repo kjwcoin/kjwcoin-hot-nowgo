@@ -92,3 +92,12 @@ html:has([data-app-map]),body:has([data-app-map]){height:100%;margin:0;padding:0
   }
   @keyframes nowgo-label-in{from{opacity:0}to{opacity:1}}
 }
+
+/* Keep photos in result cards, not on the map or every map overlay. */
+.nowgo-app-map .app-map-menu-photo{display:block;grid-column:2;grid-row:1/span 3;width:64px;height:64px;object-fit:cover;border-radius:8px;align-self:center}
+.nowgo-app-map .app-map-menu-photo[hidden]{display:none}
+.nowgo-app-map .app-map-card:has(.app-map-menu-photo:not([hidden])){grid-template-columns:minmax(0,1fr) 64px;column-gap:12px}
+.nowgo-app-map .app-map-card:has(.app-map-menu-photo:not([hidden])) > :is(span,small){grid-column:1}
+.nowgo-app-map .app-map-card:has(.app-map-menu-photo:not([hidden])) > span{grid-row:1}
+.nowgo-app-map .app-map-card:has(.app-map-menu-photo:not([hidden])) > small:first-of-type{grid-row:2}
+.nowgo-app-map .app-map-card:has(.app-map-menu-photo:not([hidden])) > small:nth-of-type(2){grid-row:3}
