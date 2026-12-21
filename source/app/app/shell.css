@@ -9,3 +9,24 @@ html:has(.consumer-shell),body:has(.consumer-shell){margin:0;height:100%;overflo
 .consumer-shell .shell-logo{background:var(--app-ink)}.consumer-shell .shell-message{background:#fff}
 
 .shell-login .google-login-small{order:0}.shell-login .kakao-login-small{order:1}
+
+/* Consistent typography across the signed-in navigation, without replacing
+   the current screen order, brand switch, or authentication flow. */
+.consumer-shell{
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+.consumer-shell .shell-top,.consumer-shell .shell-nav{background:#fff;border-color:#dce4ee}
+.consumer-shell .shell-tabs{background:#f5f7fa;border-color:#dce4ee}
+.consumer-shell :is(.shell-tabs,.shell-nav) button{min-height:44px;line-height:1.25;color:#46546a;font-weight:700}
+.consumer-shell .shell-tabs button{font-size:.875rem}
+.consumer-shell .shell-nav button{font-size:.75rem}
+.consumer-shell :is(.shell-tabs,.shell-nav) button.active{background:#eaf0ff;color:#1747b5}
+.consumer-shell :is(.shell-tabs,.shell-nav) button:focus-visible{outline-color:#2453c6}
+@media(max-width:400px){
+  .consumer-shell .shell-top{gap:7px;padding-inline:10px}
+  .consumer-shell .shell-logo{width:66px}
+  .consumer-shell .shell-tabs{min-width:0;gap:2px;padding:2px}
+  .consumer-shell .shell-tabs button{padding-inline:2px}
+  .consumer-shell .shell-nav{gap:2px;padding-inline:6px}
+  .consumer-shell .shell-nav button{padding-inline:0}
+}
