@@ -32,6 +32,8 @@ import {mapBrowseOrigin,appendMapBrowseLocation} from '@/lib/map-browse-scope';
 import {money,type Menu} from '@/lib/menus';
 import {siteConfig,type SiteVariant} from '@/lib/site-config';
 import {api,track} from '@/lib/client';
+import {mapMenuAllowedInRollout,spaceMapTasteLinks} from '@/lib/space-map-filter-rollout';
+import spaceFilters from './space-map-filters.module.css';
 function DetailTastePrice({variant,level,price,isDemo,verifiedOwner}:{variant:SiteVariant;level:number;price:number;isDemo:boolean;verifiedOwner?:boolean}){
  const stage=Math.min(5,Math.max(1,Math.trunc(level)||1));
  const row=variant==='sweet'?50:variant==='rich'?100:0;
@@ -41,8 +43,9 @@ function DetailTastePrice({variant,level,price,isDemo,verifiedOwner}:{variant:Si
   <strong>{money(price)} <small>{priceNote}</small></strong>
  </div>;
 }
-export default function MapExplorer({variant='hot',previewStore,initialSourceStore}:{variant?:SiteVariant;previewStore?:PublicSourcedStore;initialSourceStore?:PublicSourcedStore}){
- const theme=siteConfig(variant),MENUS=previewStore?[]:theme.menus,HEAT=theme.heat,FLAVORS=theme.flavors,CATEGORIES=['전체',...theme.categories],tasteLabel=variant==='hot'?'매운맛':variant==='rich'?'느끼함':'달콤함',categoryLabel=variant==='hot'?'매운맛 메뉴':variant==='rich'?'느끼한 메뉴':'달콤한 디저트';
+export default function MapExplorer({variant='hot',previewStore,initialSourceStore,spaceFilterUi=false}:{variant?:SiteVariant;previewStore?:PublicSourcedStore;initialSourceStore?:PublicSourcedStore;spaceFilterUi?:boolean}){
+ const showSpaceFilters=spaceFilterUi&&variant==='hot'&&!previewStore&&!initialSourceStore;
+ const theme=siteConfig(variant),MENUS=previewStore?[]:theme.menus.filter(menu=>mapMenuAllowedInRollout(menu,showSpaceFilters)),HEAT=theme.heat,FLAVORS=theme.flavors,CATEGORIES=['전체',...theme.categories],tasteLabel=variant==='hot'?'매운맛':variant==='rich'?'느끼함':'달콤함',categoryLabel=variant==='hot'?'매운맛 메뉴':variant==='rich'?'느끼한 메뉴':'달콤한 디저트';
  useEffect(()=>{if(previewStore)return;if(['#report','#owner','#photo-credits','#discover'].includes(location.hash))location.replace('/suggestion'+location.hash)},[previewStore]);
  const [reportedMenu,setReportedMenu]=useState<Menu|null>(null);
  const [myReportMenuIds,setMyReportMenuIds]=useState<string[]>([]);
@@ -72,7 +75,7 @@ export default function MapExplorer({variant='hot',previewStore,initialSourceSto
  const [catalog,setCatalog]=useState<Menu[]>(MENUS),[page,setPage]=useState(0),[hasMore,setHasMore]=useState(false);
  const catalogGeneration=useRef(0);
  const [query,setQuery]=useState(''),[heat,setHeat]=useState(0),[flavor,setFlavor]=useState('전체'),[category,setCategory]=useState('전체'),[budget,setBudget]=useState(0),[selected,setSelected]=useState<Menu|null>(null),[expanded,setExpanded]=useState(!!initialSourceStore||!!previewStore),[userLocation,setUserLocation]=useState<GeoPoint|null>(null);
- useEffect(()=>{if(previewStore)return;let cancelled=false;const reveal=(id:string)=>{if(!id)return;void api<{menu:Menu}>(`/api/menu?id=${encodeURIComponent(id)}`).then(d=>{if(!cancelled){setReportedMenu(d.menu);setSelectedSource(null);setSelected(d.menu);setExpanded(true)}}).catch(()=>{})};reveal(new URLSearchParams(location.search).get('report')||'');const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('nowgo-catalog'):null;if(channel)channel.onmessage=event=>{if(event.data?.brand===variant&&typeof event.data?.menuId==='string')reveal(event.data.menuId)};return()=>{cancelled=true;channel?.close()}},[variant,previewStore]);
+ useEffect(()=>{if(previewStore)return;let cancelled=false;const reveal=(id:string)=>{if(!id)return;void api<{menu:Menu}>(`/api/menu?id=${encodeURIComponent(id)}`).then(d=>{if(!cancelled&&mapMenuAllowedInRollout(d.menu,showSpaceFilters)){setReportedMenu(d.menu);setSelectedSource(null);setSelected(d.menu);setExpanded(true)}}).catch(()=>{})};reveal(new URLSearchParams(location.search).get('report')||'');const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('nowgo-catalog'):null;if(channel)channel.onmessage=event=>{if(event.data?.brand===variant&&typeof event.data?.menuId==='string')reveal(event.data.menuId)};return()=>{cancelled=true;channel?.close()}},[variant,previewStore,showSpaceFilters]);
  // HOT location centers the map; it never silently narrows discovery.
  const browseOrigin=mapBrowseOrigin(variant,userLocation);
  const parameters=(nextPage:number)=>{const p=new URLSearchParams({page:String(nextPage)});if(query)p.set('q',query);if(heat)p.set('heat',String(heat));if(flavor!=='전체')p.set('flavor',flavor);if(category!=='전체')p.set('category',category);if(budget)p.set('budget',String(budget));appendMapBrowseLocation(p,variant,userLocation);return p};
@@ -80,10 +83,11 @@ export default function MapExplorer({variant='hot',previewStore,initialSourceSto
   const generation=catalogGeneration.current;
   return api<{menus:Menu[];hasMore:boolean;myReportMenuIds?:string[]}>(`/api/menus?${parameters(nextPage)}`).then(d=>{
    if(generation!==catalogGeneration.current)return;
-   setCatalog(old=>nextPage?Array.from(new Map([...old,...d.menus].map(menu=>[menu.id,menu])).values()):[...MENUS,...d.menus]);setMyReportMenuIds(old=>nextPage?Array.from(new Set([...old,...(d.myReportMenuIds||[])])):d.myReportMenuIds||[]);setPage(nextPage);setHasMore(d.hasMore);
+   const menus=d.menus.filter(menu=>mapMenuAllowedInRollout(menu,showSpaceFilters));
+   setCatalog(old=>nextPage?Array.from(new Map([...old,...menus].map(menu=>[menu.id,menu])).values()):[...MENUS,...menus]);setMyReportMenuIds(old=>nextPage?Array.from(new Set([...old,...(d.myReportMenuIds||[])])):d.myReportMenuIds||[]);setPage(nextPage);setHasMore(d.hasMore);
   });
  };
- useEffect(()=>{if(previewStore)return;let cancelled=false;const pending=catalogGeneration,generation=++pending.current,p=parameters(0);const refresh=()=>api<{menus:Menu[];hasMore:boolean;myReportMenuIds?:string[]}>(`/api/menus?${p}`).then(d=>{if(!cancelled&&generation===catalogGeneration.current){setCatalog([...MENUS,...d.menus]);setMyReportMenuIds(d.myReportMenuIds||[]);setPage(0);setHasMore(d.hasMore)}}).catch(()=>{});const timer=setTimeout(refresh,query?250:0);window.addEventListener('focus',refresh);const visible=()=>{if(document.visibilityState==='visible')void refresh()};const interval=setInterval(visible,30_000);document.addEventListener('visibilitychange',visible);window.addEventListener('nowgo-activity-change',refresh);window.addEventListener('hot-customer-change',refresh);const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('nowgo-catalog'):null;if(channel)channel.onmessage=event=>{if(event.data?.brand===variant)void refresh()};return()=>{cancelled=true;pending.current++;clearTimeout(timer);clearInterval(interval);document.removeEventListener('visibilitychange',visible);window.removeEventListener('nowgo-activity-change',refresh);window.removeEventListener('hot-customer-change',refresh);channel?.close();window.removeEventListener('focus',refresh)}},[query,heat,flavor,category,budget,browseOrigin,variant,previewStore]);
+ useEffect(()=>{if(previewStore)return;let cancelled=false;const pending=catalogGeneration,generation=++pending.current,p=parameters(0);const refresh=()=>api<{menus:Menu[];hasMore:boolean;myReportMenuIds?:string[]}>(`/api/menus?${p}`).then(d=>{if(!cancelled&&generation===catalogGeneration.current){setCatalog([...MENUS,...d.menus.filter(menu=>mapMenuAllowedInRollout(menu,showSpaceFilters))]);setMyReportMenuIds(d.myReportMenuIds||[]);setPage(0);setHasMore(d.hasMore)}}).catch(()=>{});const timer=setTimeout(refresh,query?250:0);window.addEventListener('focus',refresh);const visible=()=>{if(document.visibilityState==='visible')void refresh()};const interval=setInterval(visible,30_000);document.addEventListener('visibilitychange',visible);window.addEventListener('nowgo-activity-change',refresh);window.addEventListener('hot-customer-change',refresh);const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('nowgo-catalog'):null;if(channel)channel.onmessage=event=>{if(event.data?.brand===variant)void refresh()};return()=>{cancelled=true;pending.current++;clearTimeout(timer);clearInterval(interval);document.removeEventListener('visibilitychange',visible);window.removeEventListener('nowgo-activity-change',refresh);window.removeEventListener('hot-customer-change',refresh);channel?.close();window.removeEventListener('focus',refresh)}},[query,heat,flavor,category,budget,browseOrigin,variant,previewStore,showSpaceFilters]);
  const previewFeed=useMemo(()=>previewStore?{stores:[previewStore],complete:true,asOf:previewStore.source.checkedAt}:undefined,[previewStore]);
  // Seed SSR without enabling the preview bypass for a live direct-link route.
  const initialSourceFeed=useMemo(()=>initialSourceStore?{stores:[initialSourceStore],complete:false,asOf:initialSourceStore.source.checkedAt}:undefined,[initialSourceStore]);
@@ -138,8 +142,12 @@ export default function MapExplorer({variant='hot',previewStore,initialSourceSto
  function collapseSelected(){setSelected(null);setSelectedSource(null);setExpanded(false)}
  const directionsUrl=(menu:Menu)=>menu.lat!==null&&menu.lng!==null?'https://map.kakao.com/link/to/'+encodeURIComponent(menu.shop.replace(/ · 가매장$/,''))+','+menu.lat+','+menu.lng:null;
  return <main className={previewStore?'explorer source-preview-map':'explorer'} style={{'--explorer-detail-top':`${mobileDetailTop}px`} as CSSProperties}>
-  <header className="explorer-toolbar">{previewStore&&<aside className="source-preview-banner" role="note">화면 미리보기 · 공공자료 매장 · 요청·점주 신청은 저장되지 않습니다.</aside>}
+  <header className={showSpaceFilters?`explorer-toolbar ${spaceFilters.toolbar}`:"explorer-toolbar"}>{previewStore&&<aside className="source-preview-banner" role="note">화면 미리보기 · 공공자료 매장 · 요청·점주 신청은 저장되지 않습니다.</aside>}
    <div ref={searchRow} className="explorer-topline"><Brand/><div className="explorer-search"><Search size={21}/><Input aria-label={variant==='hot'?'지역명·상호명·매운 메뉴 검색':`${theme.name} 메뉴 검색`} value={query} onChange={e=>updateQuery(e.target.value)} placeholder={variant==='hot'?'지역명·상호명·매운 메뉴 검색':theme.search}/>{query&&<Button variant="ghost" size="icon" aria-label="검색어 지우기" onClick={()=>updateQuery('')}><X size={18}/></Button>}</div>{variant==='hot'&&!previewStore&&<a className="explorer-search-directory" href="/nearby">내 주변 매운 맛집</a>}<span className="explorer-region"><MapPin size={16}/>{previewStore?'공공자료 매장':browseOrigin?'주변 15km':variant==='hot'?'지도에서 매장 찾기':'제보된 매장'} <small>{theme.name}</small></span>{!previewStore&&<CustomerPanel variant={variant} regularHref={`https://nowgo.space/regular/home?flavor=${variant}`} worldEntryOpen={worldEntryOpen} onWorldEntryClose={()=>setWorldEntryOpen(false)}/>}</div>
+   {showSpaceFilters&&<nav className={spaceFilters.tasteNav} aria-label="맛지도 선택">
+    <span className={spaceFilters.tasteLabel} aria-hidden="true">맛지도</span>
+    {spaceMapTasteLinks.map(({name,href})=>name==='HOT'?<span key={name} className={spaceFilters.tasteItem} aria-current="page">{name}</span>:<a key={name} className={spaceFilters.tasteItem} href={href}>{name}</a>)}
+   </nav>}
    <div className="explorer-filters" aria-label="메뉴 검색 조건">
     <label>{tasteLabel+' 단계'}<NativeSelect aria-label={tasteLabel+' 단계'} value={heat} onChange={e=>{setReportedMenu(null);setHeat(Number(e.target.value))}}><option value={0}>{'모든 '+tasteLabel}</option>{HEAT.map((h,i)=><option key={h} value={i+1}>{i+1}단계 · {h}</option>)}</NativeSelect></label>
     <label>{tasteLabel+' 카테고리'}<NativeSelect aria-label={tasteLabel+' 카테고리'} value={flavor} onChange={e=>{setReportedMenu(null);setFlavor(e.target.value)}}>{FLAVORS.map(f=><option key={f} value={f}>{f==='전체'?'모든 맛의 결':f}</option>)}</NativeSelect></label>
@@ -147,6 +155,16 @@ export default function MapExplorer({variant='hot',previewStore,initialSourceSto
     <label className={budget?'budget-active':''}>한 끼 예산<NativeSelect aria-label="한 끼 예산" value={budget} onChange={e=>{setReportedMenu(null);setBudget(Number(e.target.value))}}><option value={0}>예산 전체</option><option value={10000}>1만 원 이하</option><option value={15000}>1만 5천 원 이하</option><option value={20000}>2만 원 이하</option></NativeSelect></label>
     <Button className="explorer-reset" variant="ghost" onClick={reset} disabled={!count&&!query&&!reportedMenu}><RotateCcw size={15}/>초기화{count>0&&<span>{count}</span>}</Button>
    </div>
+   {showSpaceFilters&&<details className={spaceFilters.pickupExamples}>
+    <summary><strong>픽업 메뉴 구성 예시</strong><span>매장 픽업 전용 · 배달 불가</span></summary>
+    <div className={spaceFilters.exampleBody}>
+     <p>예시 조합이며 실제 판매 상품이 아닙니다.</p>
+     <ul>
+      <li><strong>매콤 한 끼</strong>매운 닭갈비 + 주먹밥 + 계란찜</li>
+      <li><strong>분식 한 상</strong>떡볶이 + 순대 + 튀김</li>
+     </ul>
+    </div>
+   </details>}
   </header>
   <div className="explorer-surface">{!previewStore&&<ReporterLeaderboard variant={variant}/>}
    <KakaoMap previewSourceHeat={previewStore?localHeat:undefined} onSourceSelect={selectSource} selectedSourceId={currentSource?.id} sourcedStores={matchingSources} sourceIdentityStores={sourceStores} fullScreen sourcePreview={!!previewStore} initialCenter={(initialSourceStore||previewStore)?.coordinates?{lat:(initialSourceStore||previewStore)!.coordinates!.lat,lng:(initialSourceStore||previewStore)!.coordinates!.lon}:undefined} viewportCountQuery={previewStore?undefined:viewportCountQuery} menus={filtered} selectedId={current?.id} onSelect={select} locationControl={locationControl} onLocationState={setLocationState} onLocation={previewStore?undefined:setUserLocation} variant={variant}/>
