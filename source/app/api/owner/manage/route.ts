@@ -9,10 +9,7 @@ export async function GET(request:Request){try{
  if(storeId&&!/^[0-9a-f-]{36}$/i.test(storeId))return reply(request,{error:'매장을 확인해 주세요.'},400);
  const link=url.searchParams.get('link');if(link&&!/^[0-9a-f-]{36}$/i.test(link))return reply(request,{error:'관리 주소를 확인해 주세요.'},400);
  const planet=variantForHost(url.hostname),args={p_planet:planet,p_store:storeId||null,p_link:link||null};
- let result=await auth.client.rpc('ng_map_dashboard_access',args);if(result.error)throw result.error;
- if(result.data?.storeId&&result.data.access?.code==='map_subscription_required'){
-  try{const check=new URL('https://nowgo-prod.vercel.app/api/owner/subscription');check.searchParams.set('product','space_map');check.searchParams.set('planet',planet);await fetch(check,{headers:{Authorization:request.headers.get('authorization')!},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});const refreshed=await auth.client.rpc('ng_map_dashboard_access',args);if(!refreshed.error)result=refreshed}catch{}
- }
+ const result=await auth.client.rpc('ng_map_dashboard_access',args);if(result.error)throw result.error;
  return reply(request,result.data);
 }catch(error){return ownerError(request,error)}}
 export async function POST(request:Request){try{
@@ -23,7 +20,7 @@ export async function POST(request:Request){try{
   const form=await readOwnerForm(request),storeId=String(form.get('storeId')||''),name=String(form.get('name')||'').trim(),price=Number(form.get('price')),level=Number(form.get('level')),flavor=String(form.get('flavor')||''),category=String(form.get('category')||'');
   if(!/^[0-9a-f-]{36}$/i.test(storeId)||name.length<1||name.length>100||!Number.isInteger(price)||price<100||price>1000000||!Number.isInteger(level)||level<1||level>5||!theme.flavors.slice(1).some(f=>f===flavor)||!theme.categories.some(c=>c===category))return reply(request,{error:'메뉴 이름·가격·맛 단계와 결을 확인해 주세요.'},400);
   const permitted=await auth.client.rpc('ng_map_can_publish',{p_store:storeId,p_planet:variant});
-  if(permitted.error)throw permitted.error;if(!permitted.data)return reply(request,{error:'이 지도의 구독과 매장 권한 확인이 필요합니다.',code:'map_subscription_required'},402);
+  if(permitted.error)throw permitted.error;if(!permitted.data)return reply(request,{error:'나우고 통합 구독과 매장 권한을 확인해 주세요.',code:'map_subscription_required'},402);
   const bytes=await prepareOwnerPhoto(form.get('photo')),path=auth.user.id+'/'+storeId+'/'+variant+'/'+crypto.randomUUID()+'.webp';
   const upload=await auth.client.storage.from('ng-map-menu-photos').upload(path,bytes,{contentType:'image/webp',upsert:false});if(upload.error)throw upload.error;
   const result=await auth.client.rpc('ng_map_save_menu',{p_store:storeId,p_planet:variant,p_menu:null,p_name:name,p_price:price,p_level:level,p_flavor:flavor,p_category:category,p_photo:path});

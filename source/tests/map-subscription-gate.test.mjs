@@ -4,42 +4,29 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-function render(status,required=true){
- const effects=[];let index=0;const values=[status,false,''];
- const dialog={open:false,showModal(){this.open=true},close(){this.open=false}};
- const React={createElement(type,props,...children){return {type,props:props??{},children}}};
- const hooks={useState(){return [values[index++],()=>{}]},useRef(){return {current:dialog}},useCallback(fn){return fn},useEffect(fn){effects.push(fn)},useSyncExternalStore(_subscribe,_snapshot,serverSnapshot){return serverSnapshot()}};
- const source=fs.readFileSync(new URL('../components/owner/map-subscription-settings.tsx',import.meta.url),'utf8');
- const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React}}).outputText;
- const exports={};let unlocked=0;
- vm.runInNewContext(code,{exports,React,Date,URL,window:{addEventListener(){},removeEventListener(){}},setInterval(){return 1},clearInterval(){},require(name){return name==='react'?hooks:name==='next/link'?{default:'link'}:name.endsWith('.module.css')?{default:{}}:name==='@/lib/site-config'?{siteConfig:()=>({name:'HOT',accent:'#ec492d'})}:{api:async()=>status}}});
- const tree=exports.default({ownerVerified:true,required,onActivated(){unlocked++}});
- effects.forEach(fn=>fn());
- const nodes=[];function walk(value){if(!value||typeof value!=='object')return;if(Array.isArray(value)){value.forEach(walk);return}nodes.push(value);value.children?.forEach(walk)}walk(tree);
- return {dialog,nodes,unlocked};
+function load(path,imports={}) {
+ const source = fs.readFileSync(new URL(path,import.meta.url),'utf8');
+ const code = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ const exports={};
+ vm.runInNewContext(code,{exports,require(name){assert.ok(name in imports,name);return imports[name]}});
+ return exports;
 }
-const paid={status:'active',expiresAt:'2099-01-01',checkedAt:Date.now(),isTest:false};
-test('unsubscribed owner is automatically blocked and Escape cannot close the dialog',()=>{
- const {dialog,nodes,unlocked}=render(null);
- assert.equal(dialog.open,true);assert.equal(unlocked,0);
- const popup=nodes.find(n=>n.type==='dialog');let prevented=false;
- popup.props.onCancel({preventDefault(){prevented=true}});assert.equal(prevented,true);
- assert.equal(nodes.some(n=>n.children.includes('닫기')),false);
- dialog.close();popup.props.onClose();assert.equal(dialog.open,true);
+const product = load('../lib/map-subscription.ts');
+test('one 11,000 won checkout preserves a valid store and rejects redirect injection',async()=>{
+ const store='dbd8d17e-f08e-4349-b526-cd53ff3051ef';
+ assert.equal(product.MAP_SUBSCRIPTION_AMOUNT_WON,11000);
+ const base='https://www.nowgo.space/owner/subscribe';
+ for(const invalid of [null,['x'],'https://other.example','?store='+store]) assert.equal(product.unifiedSubscriptionUrl(invalid),base);
+ let destination;
+ const page=load('../app/owner/subscribe/page.tsx',{'next/navigation':{redirect(value){destination=value}},'@/lib/map-subscription':product});
+ await page.default({searchParams:Promise.resolve({store})});
+ assert.equal(destination,base+'?store='+store);
 });
-test('a verified paid period unlocks the workspace',()=>{
- const {dialog,unlocked}=render(paid);assert.equal(dialog.open,false);assert.equal(unlocked,1);
-});
-test('test payments and expired periods keep the paywall open',()=>{
- for(const status of [{...paid,isTest:true},{...paid,expiresAt:'2020-01-01'}])assert.equal(render(status).dialog.open,true);
-});
-test('subscription settings outside the paywall remain dismissible',()=>{
- const {dialog,nodes}=render(null,false);assert.equal(dialog.open,false);
- assert.equal(nodes.some(n=>n.children.includes('닫기')),true);
-});
-test('new checkout remains unavailable even if the legacy backend reports ready',()=>{
- const {nodes}=render({ready:true,status:'none',isTest:false});
- const checkout=nodes.find(n=>n.type==='button'&&n.children.includes('8,000원'));
- assert.equal(checkout.props.disabled,true);
- assert.equal(checkout.props.onClick,undefined);
+test('the legacy map API cannot start, refresh, or cancel a separate payment',()=>{
+ const route=load('../app/api/owner/subscription/route.ts',{'@/lib/map-subscription':product,'@/lib/server':{reply(_request,body,status){return {body,status}}}});
+ for(const handler of [route.GET,route.POST]){
+  const result=handler({});
+  assert.equal(result.status,410);
+  assert.equal(result.body.managementUrl,product.unifiedSubscriptionUrl());
+ }
 });
